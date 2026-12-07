@@ -76,7 +76,10 @@ async def extract_receipt_with_metrics(image_bytes: bytes, mime_type: str = "ima
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json=payload,
         )
-        res.raise_for_status()
+        if res.status_code >= 400:
+            raise RuntimeError(
+                f"HTTP {res.status_code} | key_len={len(api_key)} | key_start={api_key[:6]} | body={res.text[:300]}"
+            )
         body = res.json()
     latency_ms = int((time.perf_counter() - start) * 1000)
 
