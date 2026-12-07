@@ -45,8 +45,8 @@ SYSTEM_PROMPT = """คุณคือผู้เชี่ยวชาญด้�
 }"""
 
 async def extract_receipt_with_metrics(image_bytes: bytes, mime_type: str = "image/jpeg") -> dict:
-    base_url = os.environ["AIUP_BASE_URL"].rstrip("/")
-    api_key = os.environ["AIUP_API_KEY"]
+    base_url = os.environ["AIUP_BASE_URL"].strip().strip('"').strip("'").rstrip("/")
+    api_key = os.environ["AIUP_API_KEY"].strip().strip('"').strip("'").removeprefix("Bearer ").strip()
     provider = os.getenv("AIUP_VISION_PROVIDER", "Gemini")
     model = os.getenv("AIUP_VISION_MODEL", "gemini-3.8-flash")
 
