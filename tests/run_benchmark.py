@@ -1,5 +1,6 @@
 import asyncio
 import mimetypes
+import re
 from pathlib import Path
 from dotenv import load_dotenv
 from app.ai_service import extract_receipt_with_metrics
@@ -14,10 +15,14 @@ async def main() -> None:
     print(f"Found {len(images)} receipt images in {folder}/")
 
     for img_path in images:
+        m = re.match(r"^(B\d+)_", img_path.name)
+        dataset_id = m.group(1) if m else None
+
         mime_type, _ = mimetypes.guess_type(img_path)
         result = await extract_receipt_with_metrics(img_path.read_bytes(), mime_type or "image/jpeg")
 
         payload = BenchmarkRunPayload(
+            dataset_id=dataset_id,
             provider=result["provider"],
             model_name=result["model_name"],
             extracted_json=result["extracted_json"],
@@ -31,7 +36,7 @@ async def main() -> None:
         )
         await log_benchmark_run(payload)
         print(
-            f"[OK] {img_path.name} | {result['model_name']} | "
+            f"[OK] {img_path.name} (dataset_id={dataset_id}) | {result['model_name']} | "
             f"{result['latency_ms']} ms | tokens={result['total_tokens']} | blurry={result['is_blurry_detected']}"
         )
 
