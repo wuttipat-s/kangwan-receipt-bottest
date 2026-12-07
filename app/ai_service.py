@@ -89,9 +89,13 @@ async def extract_receipt_with_metrics(image_bytes: bytes, mime_type: str = "ima
     extracted = None
 
     try:
-        parsed = json.loads(raw_content)
+        cleaned = raw_content.strip()
+        if cleaned.startswith("```"):
+            cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+        parsed = json.loads(cleaned)
         extracted = ExtractedReceipt.model_validate(parsed)
-    except Exception:
+    except Exception as e:
+        print("JSON parse/validate error:", e, "| raw:", raw_content[:300])
         is_valid_json = False
 
     return {
